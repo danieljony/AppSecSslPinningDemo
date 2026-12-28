@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Network Security Configuration for SSL Pinning (Method B - Declarative Approach).
+
+    SubjectPublicKeyInfo (SPKI) & SSL Pinning Overview:
+    - SSL Pinning restricts which digital certificates/public keys are accepted for a domain.
+    - Instead of pinning leaf certificates (which rotate frequently, e.g., every 90 days),
+      it is best practice to pin the Intermediate Certificate Authority (CA) public key (SPKI).
+    - SPKI hashing takes the SubjectPublicKeyInfo field of the X.509 certificate and computes
+      its SHA-256 hash, base64-encoded.
+
+    Backup Pin Requirement:
+    - Certificate authorities periodically rotate keys or issue certificates from new intermediates.
+    - A backup pin ensures the application will continue to work if the primary certificate
+      is rotated, preventing total application lockout ("bricking" the app).
+
+    Extracting SHA-256 Pins with OpenSSL:
+    - Execute the following command to extract the SPKI SHA-256 pin for api.github.com:
+      openssl s_client -connect api.github.com:443 -servername api.github.com | \
+      openssl x509 -pubkey -noout | \
+      openssl pkey -pubin -outform der | \
+      openssl dgst -sha256 -binary | \
+      openssl base64
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">api.github.com</domain>
+        <pin-set expiration="2026-12-31">
+            <!-- Primary Pin (Placeholder - Replace with actual SHA-256 SPKI base64 hash) -->
+            <pin digest="SHA-256">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==</pin>
+            <!-- Backup Pin (Placeholder - Replace with actual backup SHA-256 SPKI base64 hash) -->
+            <pin digest="SHA-256">BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB==</pin>
+        </pin-set>
+    </domain-config>
+</network-security-config>
