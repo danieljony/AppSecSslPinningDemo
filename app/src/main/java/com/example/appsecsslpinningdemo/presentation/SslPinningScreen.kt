@@ -23,11 +23,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.appsecsslpinningdemo.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,7 +44,7 @@ fun SslPinningScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "SSL Pinning Demo",
+                        text = stringResource(R.string.app_title),
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -69,29 +71,27 @@ fun SslPinningScreen(
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = "Configurações de SSL Pinning",
+                        text = stringResource(R.string.config_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(text = "Domínio alvo: ${viewModel.targetDomain}")
+                    Text(text = stringResource(R.string.target_domain_label, viewModel.targetDomain))
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Pin Principal: ${viewModel.primaryPin}",
+                        text = stringResource(R.string.primary_pin_label, viewModel.primaryPin),
                         fontSize = 12.sp,
                         fontFamily = FontFamily.Monospace
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Pin Backup: ${viewModel.backupPin}",
+                        text = stringResource(R.string.backup_pin_label, viewModel.backupPin),
                         fontSize = 12.sp,
                         fontFamily = FontFamily.Monospace
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Métodos Ativos:\n" +
-                            "• Método A: OkHttpClient CertificatePinner (Código)\n" +
-                            "• Método B: network_security_config.xml (Declarativo)",
+                        text = stringResource(R.string.active_methods_label),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -104,7 +104,7 @@ fun SslPinningScreen(
                 onClick = { viewModel.sendHttpsRequest() },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(text = "Enviar requisição HTTPS")
+                Text(text = stringResource(R.string.send_request_button))
             }
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -112,7 +112,7 @@ fun SslPinningScreen(
             when (val state = uiState) {
                 is MainUiState.Idle -> {
                     Text(
-                        text = "Clique no botão acima para testar o SSL Pinning.",
+                        text = stringResource(R.string.idle_message),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
@@ -121,7 +121,7 @@ fun SslPinningScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator(modifier = Modifier.size(48.dp))
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(text = "Realizando handshake TLS / HTTPS...")
+                        Text(text = stringResource(R.string.loading_message))
                     }
                 }
                 is MainUiState.Success -> {
@@ -133,16 +133,16 @@ fun SslPinningScreen(
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
-                                text = "Sucesso na Conexão HTTPS!",
+                                text = stringResource(R.string.success_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text(text = "Código de Status: ${state.result.statusCode}")
+                            Text(text = stringResource(R.string.status_code_label, state.result.statusCode))
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Resposta (primeiros 200 caracteres):",
+                                text = stringResource(R.string.response_snippet_label),
                                 fontWeight = FontWeight.SemiBold
                             )
                             Spacer(modifier = Modifier.height(4.dp))
@@ -164,9 +164,9 @@ fun SslPinningScreen(
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
                                 text = if (state.isSslPinningError) {
-                                    "Falha de SSL Pinning (Bloqueio TLS)"
+                                    stringResource(R.string.pinning_error_title)
                                 } else {
-                                    "Falha na Requisição"
+                                    stringResource(R.string.request_error_title)
                                 },
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
@@ -180,10 +180,7 @@ fun SslPinningScreen(
                             if (state.isSslPinningError) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = "Nota: Como os pins padrão são placeholders ou " +
-                                        "o tráfego está sendo interceptado (ex: Charles Proxy / mitmproxy), " +
-                                        "a validação de certificado falhou com sucesso! Isto demonstra " +
-                                        "o funcionamento correto da proteção de SSL Pinning.",
+                                    text = stringResource(R.string.pinning_success_note),
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.onErrorContainer

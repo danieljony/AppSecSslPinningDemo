@@ -1,7 +1,10 @@
 package com.example.appsecsslpinningdemo.presentation
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.appsecsslpinningdemo.config.BuildConstants
 import com.example.appsecsslpinningdemo.domain.DataWrapper
 import com.example.appsecsslpinningdemo.domain.DefaultDispatcherProvider
@@ -15,19 +18,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.net.ssl.SSLPeerUnverifiedException
 
-private const val TARGET_DOMAIN: String = "https://api.github.com/zen"
 class MainViewModel(
-    private val fetchZenQuoteInteractor: FetchZenQuoteInteractor = FetchZenQuoteInteractorImpl(
-        networkClient = NetworkClient(),
-        dispatcherProvider = DefaultDispatcherProvider(),
-    ),
-    private val dispatcherProvider: DispatcherProvider = DefaultDispatcherProvider(),
+    private val fetchZenQuoteInteractor: FetchZenQuoteInteractor,
+    private val dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<MainUiState>(MainUiState.Idle)
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
-    val targetDomain: String = TARGET_DOMAIN
+    val targetDomain: String = BuildConstants.SSL_PIN_DOMAIN
     val primaryPin: String = BuildConstants.SSL_PIN_PRIMARY
     val backupPin: String = BuildConstants.SSL_PIN_BACKUP
 
@@ -47,6 +46,17 @@ class MainViewModel(
                         isSslPinningError = isPinningError,
                     )
                 }
+            }
+        }
+    }
+
+    companion object {
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val networkClient = NetworkClient()
+                val dispatcherProvider = DefaultDispatcherProvider()
+                val interactor = FetchZenQuoteInteractorImpl(networkClient, dispatcherProvider)
+                MainViewModel(interactor, dispatcherProvider)
             }
         }
     }

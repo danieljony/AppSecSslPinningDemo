@@ -47,8 +47,8 @@ If `local.properties` does not define these values, Gradle falls back to placeho
 ```properties
 # Custom SSL Pinning configuration for development/testing
 SSL_PIN_DOMAIN=api.github.com
-SSL_PIN_PRIMARY=wIMvVckGJeqgTxh9p8ZFLNwaNpIHSRrPxux42e4lw/U=
-SSL_PIN_BACKUP=wIMvVckGJeqgTxh9p8ZFLNwaNpIHSRrPxux42e4lw/U=
+SSL_PIN_PRIMARY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+SSL_PIN_BACKUP=BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=
 ```
 
 ---
@@ -58,7 +58,7 @@ SSL_PIN_BACKUP=wIMvVckGJeqgTxh9p8ZFLNwaNpIHSRrPxux42e4lw/U=
 The project demonstrates two complementary SSL Pinning approaches:
 
 ### Method A (Programmatic - OkHttp CertificatePinner)
-Implemented in [`NetworkClient.kt`](file:///home/daniel/AndroidStudioProjects/AppSecSslPinningDemo/app/src/main/java/com/example/appsecsslpinningdemo/network/NetworkClient.kt). Programmatically builds an `OkHttpClient` configured with `CertificatePinner`:
+Implemented in [`NetworkClient.kt`](app/src/main/java/com/example/appsecsslpinningdemo/network/NetworkClient.kt). Programmatically builds an `OkHttpClient` configured with `CertificatePinner`:
 
 ```kotlin
 val certificatePinner = CertificatePinner.Builder()
@@ -72,15 +72,15 @@ val okHttpClient = OkHttpClient.Builder()
 ```
 
 ### Method B (Declarative - Network Security Config)
-Configured in [`network_security_config.xml`](file:///home/daniel/AndroidStudioProjects/AppSecSslPinningDemo/app/src/main/res/xml/network_security_config.xml) and referenced in [`AndroidManifest.xml`](file:///home/daniel/AndroidStudioProjects/AppSecSslPinningDemo/app/src/main/AndroidManifest.xml) via `android:networkSecurityConfig="@xml/network_security_config"`:
+Configured in [`network_security_config.xml`](app/src/main/res/xml/network_security_config.xml) and referenced in [`AndroidManifest.xml`](app/src/main/AndroidManifest.xml) via `android:networkSecurityConfig="@xml/network_security_config"`:
 
 ```xml
 <network-security-config>
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="true">api.github.com</domain>
         <pin-set expiration="2026-12-31">
-            <pin digest="SHA-256">wIMvVckGJeqgTxh9p8ZFLNwaNpIHSRrPxux42e4lw/U=</pin>
-            <pin digest="SHA-256">wIMvVckGJeqgTxh9p8ZFLNwaNpIHSRrPxux42e4lw/U=</pin>
+            <pin digest="SHA-256">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</pin>
+            <pin digest="SHA-256">BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=</pin>
         </pin-set>
     </domain-config>
 </network-security-config>
@@ -114,7 +114,7 @@ To verify SSL Pinning protection against Man-in-the-Middle (MitM) attacks, you c
 ### Step 1: Start mitmproxy allowing external connections
 Run mitmproxy on your host machine bound to all network interfaces so the emulator can reach it:
 ```bash
-mitmweb --listen-host 0.0.0.0 --listen-port 8081
+mitmweb --listen-host 0.0.0.0 --listen-port 8080
 ```
 
 ### Step 2: Install the Proxy Certificate via Drag & Drop (Easiest Method)
@@ -133,7 +133,7 @@ You do not need to download the certificate through the emulator browser:
 5. Under **Proxy**, change from *None* to **Manual**.
 6. Enter:
    - **Proxy hostname:** `10.0.2.2`
-   - **Proxy port:** `8081`
+   - **Proxy port:** `8080`
 7. Tap **Save**.
 
 ---
@@ -149,19 +149,21 @@ You do not need to download the certificate through the emulator browser:
 
 ---
 
-## Evidence / Screenshots
+## Test Evidence
 
-### 1. Wi-Fi Proxy Configuration
-Shows the Android emulator configured with a manual HTTP proxy pointing to `10.0.2.2:8081`...
-![Print 1.png](evidence/Print%201.png)
+### 1. Proxy Configuration
+Emulator configured with manual HTTP proxy at `10.0.2.2:8080`, matching mitmproxy listening on `*:8080`.
 
-### 2. Request Blocked by Proxy (Expected Failure)
-With the proxy active, OkHttp fails with `Unexpected response code for CONNECT: 405`...
-![Print 2.png](evidence/Print%202.png)
+![Proxy configuration](screenshots/01-proxy-config.png)
 
-### 3. Direct Connection Succeeds (200 OK)
-Without the proxy, the primary pin validates the legitimate certificate and the app receives `200`...
-![Print 3.png](evidence/Print%203.png)
+### 2. Interception Blocked (Expected Failure)
+With the proxy active, the app rejects the proxy's certificate (`CertPathValidatorException: Trust anchor for certification path not found`), and mitmproxy logs `Client TLS handshake failed ... tls alert certificate unknown`. The connection is blocked before any data is exposed.
 
-### Watch demo recording
-[Demo-CertificatePinning.mp4](evidence/Demo-CertificatePinning.mp4)
+![Interception blocked](screenshots/02-interception-blocked.png)
+
+### 3. Direct Connection Succeeds
+Without the proxy, the primary pin validates `api.github.com` and the request returns `200` (`"Favor focus over features."`), confirming the legitimate flow still works.
+
+![Direct connection success](screenshots/03-direct-success.png)
+
+> Note: The failure in step 2 occurs at certificate chain validation (`CertPathValidatorException`), which may be triggered by `network_security_config.xml` (Method B) before `CertificatePinner` (Method A) runs. Both layers are active and reinforce each other.

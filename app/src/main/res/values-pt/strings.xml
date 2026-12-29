@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">AppSecSslPinningDemo</string>
+    <string name="app_title">SSL Pinning Demo</string>
+    <string name="config_title">Configurações de SSL Pinning</string>
+    <string name="target_domain_label">Domínio alvo: %s</string>
+    <string name="primary_pin_label">Pin Principal: %s</string>
+    <string name="backup_pin_label">Pin Backup: %s</string>
+    <string name="active_methods_label">Métodos Ativos:\n• Método A: OkHttpClient CertificatePinner (Código)\n• Método B: network_security_config.xml (Declarativo)</string>
+    <string name="send_request_button">Enviar requisição HTTPS</string>
+    <string name="idle_message">Clique no botão acima para testar o SSL Pinning.</string>
+    <string name="loading_message">Realizando handshake TLS / HTTPS…</string>
+    <string name="success_title">Sucesso na Conexão HTTPS!</string>
+    <string name="status_code_label">Código de Status: %d</string>
+    <string name="response_snippet_label">Resposta (primeiros 200 caracteres):</string>
+    <string name="pinning_error_title">Falha de SSL Pinning (Bloqueio TLS)</string>
+    <string name="request_error_title">Falha na Requisição</string>
+    <string name="pinning_success_note">Nota: Como os pins padrão são placeholders ou o tráfego está sendo interceptado (ex: Charles Proxy / mitmproxy), a validação de certificado falhou com sucesso! Isto demonstra o funcionamento correto da proteção de SSL Pinning.</string>
+</resources>

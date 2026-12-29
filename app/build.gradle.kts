@@ -10,8 +10,9 @@ val localPropertiesFile = rootProject.file("local.properties")
 if (localPropertiesFile.exists()) {
     localPropertiesFile.inputStream().use { localProperties.load(it) }
 }
-val primaryPin = localProperties.getProperty("SSL_PIN_PRIMARY") ?: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
-val backupPin = localProperties.getProperty("SSL_PIN_BACKUP") ?: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB="
+val primaryPin = localProperties.getProperty("SSL_PIN_PRIMARY") ?: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+val backupPin = localProperties.getProperty("SSL_PIN_BACKUP") ?: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=="
+val targetDomain = "api.github.com"
 
 android {
     namespace = "com.example.appsecsslpinningdemo"
@@ -28,6 +29,7 @@ android {
 
         buildConfigField("String", "SSL_PIN_PRIMARY", "\"$primaryPin\"")
         buildConfigField("String", "SSL_PIN_BACKUP", "\"$backupPin\"")
+        buildConfigField("String", "SSL_PIN_DOMAIN", "\"$targetDomain\"")
     }
 
     buildTypes {

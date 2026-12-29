@@ -27,9 +27,9 @@
         <domain includeSubdomains="true">api.github.com</domain>
         <pin-set expiration="2026-12-31">
             <!-- Primary Pin (Placeholder - Replace with actual SHA-256 SPKI base64 hash) -->
-            <pin digest="SHA-256">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==</pin>
+            <pin digest="SHA-256">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</pin>
             <!-- Backup Pin (Placeholder - Replace with actual backup SHA-256 SPKI base64 hash) -->
-            <pin digest="SHA-256">BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB==</pin>
+            <pin digest="SHA-256">BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=</pin>
         </pin-set>
     </domain-config>
 </network-security-config>
